@@ -1,0 +1,30 @@
+name: Notify
+description: Posts the run result to a Slack or Discord webhook. Skips quietly if none is set.
+
+inputs:
+  webhook:
+    description: Incoming webhook URL (Slack or Discord)
+    required: false
+  status:
+    description: success | failure | cancelled
+    required: true
+  title:
+    description: What ran, e.g. "Android → Play internal"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        WEBHOOK: ${{ inputs.webhook }}
+        STATUS: ${{ inputs.status }}
+        TITLE: ${{ inputs.title }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        [ -z "$WEBHOOK" ] && { echo "No webhook set, skipping."; exit 0; }
+        case "$STATUS" in success) icon="✅";; failure) icon="❌";; *) icon="⚪";; esac
+        text="$icon $TITLE · $STATUS · ${GITHUB_REF_NAME}@${GITHUB_SHA::7} · $RUN_URL"
+        # Slack reads "text", Discord reads "content".
+        payload=$(jq -n --arg t "$text" '{text: $t, content: $t}')
+        curl -fsS -X POST -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"

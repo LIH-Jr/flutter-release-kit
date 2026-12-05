@@ -1,0 +1,57 @@
+# Push to patch: Shorebird ships the Dart fix over the air.
+# No store review. Users get it on next app launch.
+name: Patch
+
+on:
+  push:
+    branches: [patch]
+  workflow_dispatch:
+    inputs:
+      release-version:
+        description: Store release to patch (e.g. 1.2.0+42), or "latest"
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch
+  cancel-in-progress: false
+
+env:
+  SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+  RELEASE_VERSION: ${{ inputs.release-version || 'latest' }}
+
+jobs:
+  patch:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-latest
+          - platform: ios
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-app
+        with:
+          java: ${{ matrix.platform == 'android' }}
+      - uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+
+      - name: Shorebird patch
+        run: >
+          shorebird patch ${{ matrix.platform }}
+          --release-version="$RELEASE_VERSION"
+          -- --dart-define-from-file=config/prod.json
+
+      - if: always()
+        uses: ./.github/actions/notify
+        with:
+          webhook: ${{ secrets.NOTIFY_WEBHOOK }}
+          status: ${{ job.status }}
+          title: OTA patch → ${{ matrix.platform }}

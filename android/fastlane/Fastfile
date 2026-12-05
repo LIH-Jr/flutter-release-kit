@@ -1,0 +1,28 @@
+default_platform(:android)
+
+AAB = "../build/app/outputs/bundle/release/app-release.aab"
+
+platform :android do
+  desc "Upload the Shorebird-built AAB to the Play internal track"
+  lane :internal do
+    upload_to_play_store(
+      json_key_data: ENV.fetch("PLAY_JSON_KEY"),
+      aab: AAB,
+      track: "internal",
+      release_status: "completed",
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Promote the latest internal build to production (run by hand)"
+  lane :promote do
+    upload_to_play_store(
+      json_key_data: ENV.fetch("PLAY_JSON_KEY"),
+      track: "internal",
+      track_promote_to: "production",
+      skip_upload_changelogs: true
+    )
+  end
+end
