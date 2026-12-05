@@ -24,6 +24,8 @@ env:
 
 jobs:
   patch:
+    # Opt-in: set repo variable STORE_RELEASES=true once secrets are added.
+    if: vars.STORE_RELEASES == 'true'
     strategy:
       fail-fast: false
       matrix:

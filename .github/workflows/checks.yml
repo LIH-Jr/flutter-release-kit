@@ -1,10 +1,10 @@
-# Every PR: format, analyze, test. Fast feedback before anything ships.
+# Every PR and push to main: format, analyze, test.
 name: Checks
 
 on:
   pull_request:
   push:
-    branches: [develop]
+    branches: [main, develop]
 
 permissions:
   contents: read

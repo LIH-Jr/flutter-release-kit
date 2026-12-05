@@ -19,7 +19,7 @@ flowchart LR
 
 | Branch | Workflow | What happens | Time |
 |---|---|---|---|
-| any PR | [`checks.yml`](.github/workflows/checks.yml) | `dart format`, `flutter analyze`, `flutter test` + coverage | ~3 min |
+| PR, `main` | [`checks.yml`](.github/workflows/checks.yml) | `dart format`, `flutter analyze`, `flutter test` + coverage | ~3 min |
 | `staging` | [`staging.yml`](.github/workflows/staging.yml) | APK → Firebase App Distribution, IPA → TestFlight | ~15 min |
 | `main` | [`release.yml`](.github/workflows/release.yml) | Signed Shorebird release → Play internal + App Store Connect | ~25 min |
 | `patch` | [`patch.yml`](.github/workflows/patch.yml) | Shorebird patch on both platforms. No store review | ~8 min |
@@ -55,7 +55,9 @@ lib/release/           demo screen: env, version, build and live patch number
 2. Change the IDs: `android/fastlane/Appfile`, `ios/fastlane/Appfile`, `Matchfile`, `ios/ExportOptions.plist`.
 3. Run `shorebird init` once to fill in `shorebird.yaml`.
 4. Add the Android signing block from [`android/app/build.gradle.kts`](android/app/build.gradle.kts).
-5. Add the secrets below, then push to `staging`.
+5. Add the secrets below and set the repository variable `STORE_RELEASES=true`, then push to `staging`.
+
+> Store workflows are **off until you opt in** with `STORE_RELEASES`, so a fresh copy never fails on missing secrets. Checks always run.
 
 ### Secrets
 
@@ -70,7 +72,7 @@ lib/release/           demo screen: env, version, build and live patch number
 | `SHOREBIRD_TOKEN` | Releases and patches | `shorebird login:ci` |
 | `NOTIFY_WEBHOOK` *(optional)* | Alerts | Slack or Discord incoming webhook |
 
-Repository variable: `FIREBASE_ANDROID_APP_ID`.
+Repository variables: `STORE_RELEASES=true`, `FIREBASE_ANDROID_APP_ID`.
 
 ## Run it locally
 
